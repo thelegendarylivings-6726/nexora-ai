@@ -2,9 +2,17 @@
 
 NEXORA AI's mission is to discover software business opportunities, analyze products using public evidence, build original alternatives, prepare business models, and identify potential customers. The owner sets final prices and approves all external actions.
 
-## Current working backend feature
+## Working backend features
 
-### Evidence-based opportunity analysis
+### 1. Live public software discovery (GitHub)
+- Endpoint: `GET /api/research/github?q=workflow+automation&limit=10`
+- Searches public GitHub repositories without an API key.
+- Returns repository name, description, stars, language, topics, license, last update and source URL.
+- Limit: 1–10 results per request.
+- GitHub unauthenticated search rate limits apply.
+- This searches open-source repositories only; it does not discover all commercial SaaS products, company revenue or verified customer demand.
+
+### 2. Evidence-based opportunity analysis
 - Endpoint: `POST /api/opportunities/analyze`
 - Capability check: `GET /api/opportunities/analyze`
 - Accepts a product name/category, target customer, 1–8 pain points, and 1–10 public HTTPS evidence items.
@@ -54,7 +62,7 @@ Example request:
 
 ## Remaining integrations before autonomous production use
 - Persistent PostgreSQL storage, migrations and audit history.
-- Live public web research provider and source verification.
+- Broader web/SaaS research beyond public GitHub repositories, with source verification.
 - AI model/provider configuration.
 - Scheduled/durable job runner and retries.
 - Product-spec and code-generation sandbox with security review.
@@ -62,7 +70,7 @@ Example request:
 - Authentication, role-based permissions and owner approval queue.
 - Verified production tests, backups, monitoring and rollback automation.
 
-The opportunity analysis endpoint is a real first backend feature, not the complete autonomous engine. No live AI model, research provider, customer lead dataset or production database is currently connected. The health endpoint reports whether configuration variables exist; it does not validate credentials or call external services.
+The public GitHub search and opportunity-analysis endpoints are real backend features. They are not the complete autonomous engine. No live AI model, broader web research provider, customer lead dataset or production database is currently connected. The health endpoint reports configuration presence; it does not validate credentials or call external services.
 
 ## Local development
 Requires Node.js 20+.
