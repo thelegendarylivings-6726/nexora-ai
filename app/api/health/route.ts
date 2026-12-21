@@ -4,16 +4,19 @@ export const runtime = "nodejs";
 
 export async function GET() {
   const aiConfigured = Boolean(process.env.GEMINI_API_KEY);
-  const cronConfigured = Boolean(process.env.CRON_SECRET);
+  const ownerConfigured = Boolean(process.env.NEXORA_OWNER_KEY && process.env.NEXORA_OWNER_KEY.length >= 32);
+  const cronConfigured = Boolean(process.env.CRON_SECRET && process.env.CRON_SECRET.length >= 16);
   let database = "not_configured";
   if (process.env.DATABASE_URL) {
     try { database = (await checkDatabase()) ? "connected" : "unavailable"; }
     catch { database = "unavailable"; }
   }
 
-  const healthy = database === "connected";
+  const live = database === "connected";
+  const ready = live && aiConfigured && ownerConfigured && cronConfigured;
   return Response.json({
-    status: healthy ? "ok" : "degraded",
+    status: live ? "ok" : "degraded",
+    readiness: ready ? "ready" : "configuration_required",
     service: "nexora-ai",
     timestamp: new Date().toISOString(),
     capabilities: {
@@ -22,11 +25,11 @@ export async function GET() {
       aiModel: aiConfigured ? (process.env.GEMINI_MODEL || "gemini-3.8-flash") : "not_configured",
       liveWebResearch: aiConfigured ? "Google Search grounding available" : "not_configured",
       database,
-      auditLogging: database === "connected" ? "available" : "unavailable",
-      ownerAuthentication: process.env.NEXORA_OWNER_KEY ? "configured" : "not_configured",
+      auditLogging: live ? "available" : "unavailable",
+      ownerAuthentication: ownerConfigured ? "configured" : "not_configured",
       dailyAutonomousScan: cronConfigured && aiConfigured ? "configured" : "not_configured",
       externalActions: "owner_approval_required"
     },
-    note: "Database status is checked with a read-only SELECT 1. Provider configuration indicates environment presence, not a live model call."
-  }, { status: healthy ? 200 : 503 });
+    note: "HTTP status reports service/database liveness. readiness becomes ready only after database, AI provider, owner authentication and cron secret are configured."
+  }, { status: live ? 200 : 503 });
 }
