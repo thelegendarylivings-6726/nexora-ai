@@ -15,7 +15,7 @@ export default function Home() {
         <p className="eyebrow">AUTONOMOUS SOFTWARE BUSINESS ENGINE</p>
         <h1>Discover problems.<br/><span>Build products. Find customers.</span></h1>
         <p className="intro">NEXORA AI researches the public software market, finds real business problems, designs original software solutions and prepares customer opportunities. You control the final price and approve every external sale.</p>
-        <div className="actions"><a className="primary" href="#workflow">Explore workflow <span>↘</span></a><a className="secondary" href="https://github.com/thelegendarylivings-6726/nexora-ai">View source code</a></div>
+        <div className="actions"><a className="primary" href="/engine">Open Engine Console <span>↗</span></a><a className="secondary" href="#workflow">Explore workflow</a><a className="secondary" href="https://github.com/thelegendarylivings-6726/nexora-ai">View source code</a></div>
       </section>
       <section className="notice"><div><strong>Operating rule</strong><p>Public information only. No copying proprietary code, private data or protected assets. No paid API usage, customer outreach, contracts or payments without your approval.</p></div><span className="pill">HUMAN CONTROL</span></section>
       <section id="workflow" className="modules">
