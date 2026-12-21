@@ -1,5 +1,5 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
+import test from "node:test";
+import assert from "node:assert/strict";
 
 test("rejects missing evidence", async () => {
   const { validateOpportunityInput } = await import("../lib/opportunity-engine.mjs");
