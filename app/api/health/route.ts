@@ -11,9 +11,10 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     capabilities: {
       opportunityAnalysisApi: "available",
+      publicGitHubResearch: "available",
       aiModel: aiConfigured ? "configured" : "not_configured",
       database: databaseConfigured ? "configured" : "not_configured",
-      liveResearchProvider: researchConfigured ? "configured" : "not_configured",
+      broaderLiveResearchProvider: researchConfigured ? "configured" : "not_configured",
       customerDiscovery: "not_configured",
       durableJobRunner: "not_configured"
     },
