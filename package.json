@@ -25,5 +25,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "type": "module",
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
