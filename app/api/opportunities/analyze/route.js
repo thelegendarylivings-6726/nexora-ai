@@ -21,20 +21,21 @@ export async function POST(request) {
 
   try {
     const result = analyzeOpportunity(body);
-    let persistence = { status: "not_saved", id: null };
+    let persistence = { status: "not_saved", id: null, auditLogged: false };
     try {
       const saved = await saveOpportunity(body, result);
-      persistence = { status: "saved", id: saved.id, createdAt: saved.created_at };
+      persistence = { status: "saved", id: saved.id, createdAt: saved.created_at, auditLogged: saved.auditLogged };
     } catch {
-      persistence = { status: "unavailable", id: null };
+      persistence = { status: "unavailable", id: null, auditLogged: false };
     }
+
+    const limitations = persistence.status === "saved"
+      ? result.limitations.filter((item) => item !== "No evidence has been independently verified or persisted to a database.")
+      : result.limitations;
 
     return Response.json({
       status: "analyzed",
-      result: {
-        ...result,
-        limitations: result.limitations.filter((item) => item !== "No evidence has been independently verified or persisted to a database.")
-      },
+      result: { ...result, limitations },
       persistence
     }, { status: 200 });
   } catch {
