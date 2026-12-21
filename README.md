@@ -1,89 +1,67 @@
 # NEXORA AI — Autonomous Software Business Engine
 
-NEXORA AI's mission is to discover software business opportunities, analyze products using public evidence, build original alternatives, prepare business models, and identify potential customers. The owner sets final prices and approves all external actions.
+NEXORA AI is an evidence-led software opportunity research and product planning engine. It searches current public web information, analyzes business problems, proposes original software products, and stores research runs in Neon PostgreSQL. The owner controls final pricing and approves every external action.
 
-## Working backend features
+## Implemented capabilities
 
-### 1. Live public software discovery (GitHub)
-- Endpoint: `GET /api/research/github?q=workflow+automation&limit=10`
-- Searches public GitHub repositories without an API key.
+### Public discovery
+- `GET /api/research/github?q=workflow+automation&limit=10` searches public GitHub repositories without an API key.
 - Returns repository name, description, stars, language, topics, license, last update and source URL.
-- Limit: 1–10 results per request.
-- GitHub unauthenticated search rate limits apply.
-- This searches open-source repositories only; it does not discover all commercial SaaS products, company revenue or verified customer demand.
+- GitHub unauthenticated search rate limits apply. This is not a complete commercial SaaS directory.
 
-### 2. Evidence-based opportunity analysis
-- Endpoint: `POST /api/opportunities/analyze`
-- Capability check: `GET /api/opportunities/analyze`
-- Accepts a product name/category, target customer, 1–8 pain points, and 1–10 public HTTPS evidence items.
-- Returns a deterministic first-pass score, strengths, validation gaps, a product hypothesis, validation steps and business-model hypotheses.
-- Input is validated; evidence URLs must use HTTPS.
-- This endpoint does not browse the web, call an AI model, verify sources independently, or save results to a database.
+### Evidence-based opportunity assessment
+- `POST /api/opportunities/analyze` accepts a product, customer segment, pain points and public HTTPS evidence.
+- Produces a deterministic first-pass score, validation gaps, product hypothesis and business-model hypotheses.
+- Saves successful analyses to Neon and records audit events when the database is available.
+- It does not claim user-supplied evidence has been independently verified.
 
-Example request:
+### Gemini research engine
+- Owner console: `/engine`
+- API: `POST /api/engine/run`
+- Status: `GET /api/engine/status`
+- Uses Gemini 3.8 Flash with Google Search grounding for current public research and source metadata.
+- Stores completed and failed runs in the Neon `jobs` table and writes audit events.
+- Owner endpoints require `Authorization: Bearer <NEXORA_OWNER_KEY>`.
+- The owner key is held in page memory only; it is not saved to browser storage.
 
-```json
-{
-  "productName": "Workflow CRM",
-  "category": "Business SaaS",
-  "websiteUrl": "https://example.com",
-  "targetCustomer": "Small B2B sales teams with 5–30 employees",
-  "painPoints": [
-    "Manual spreadsheet updates are repetitive and slow",
-    "Frequent duplicate records cause errors"
-  ],
-  "evidence": [
-    {
-      "sourceTitle": "Public product review",
-      "sourceUrl": "https://example.org/reviews/example",
-      "observation": "Reviewers report repetitive manual updates and frequent errors."
-    }
-  ]
-}
-```
+### Daily autonomous market scan
+- Vercel cron: `/api/cron/daily-market-scan`
+- Schedule: daily at 03:00 UTC (08:30 India time), with Vercel Hobby's scheduling jitter.
+- Protected by `CRON_SECRET`; the same random secret can be used for `NEXORA_OWNER_KEY` and `CRON_SECRET`.
+- Idempotent per UTC date and stores results in the jobs table.
+- Vercel Hobby cron runs at most once per day; this is not a continuous 24/7 worker.
 
-## Intended end-to-end pipeline
-1. Discover AI tools, SaaS and business software across industries.
-2. Analyze official product pages, public docs, feature lists, pricing, public reviews and customer pain points.
-3. Identify underserved needs and opportunities with evidence and source links.
-4. Write original product requirements, architecture and implementation plans.
-5. Build in isolated branches; run tests, dependency/security checks and preview verification.
-6. Prepare a business model: target segment, value proposition, differentiation, cost assumptions, delivery plan and revenue options.
-7. Find matching organizations and public professional contacts; prepare tailored sales material for owner approval.
+### Database and audit
+Neon PostgreSQL stores opportunities, products, customers, jobs, approval requests, research sources and audit logs. The health endpoint runs a read-only database probe. Analysis/job results and audit events are persisted independently so a failed audit insert does not discard a saved result.
 
-## Non-negotiable controls
-- Use public, lawful sources and respect site terms and rate limits.
-- Analyze products; do not copy proprietary code, private data, trademarks, or protected designs.
-- Verify claims with source links and dates. Mark uncertain claims.
-- Never invent leads, contact details, market size, pricing or customer pain points.
-- Never send outreach, sign contracts, charge customers, buy services or start paid APIs without owner approval.
-- AI-generated code must be isolated, reviewed, tested and security-scanned before deployment.
-- Production promotion requires explicit human approval.
+## Required free-tier configuration
 
-## Remaining integrations before autonomous production use
-- Persistent PostgreSQL storage, migrations and audit history.
-- Broader web/SaaS research beyond public GitHub repositories, with source verification.
-- AI model/provider configuration.
-- Scheduled/durable job runner and retries.
-- Product-spec and code-generation sandbox with security review.
-- Customer/lead discovery workflow and CRM-like pipeline.
-- Authentication, role-based permissions and owner approval queue.
-- Verified production tests, backups, monitoring and rollback automation.
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Keep the Google project on the Free tier and do not attach a billing account. Google currently lists Gemini 3.8 Flash as available on the Free tier and includes 5,000 monthly Google Search grounding requests shared across Gemini 3+ models; quotas can change. If the free quota is exhausted, requests should fail rather than be upgraded to a paid tier.
+3. In Vercel Project Settings → Environment Variables, add these encrypted variables to Production, Preview and Development:
+   - `GEMINI_API_KEY`: your Google AI Studio key.
+   - `GEMINI_MODEL`: `gemini-3.8-flash`.
+   - `NEXORA_OWNER_KEY`: a randomly generated secret of at least 32 characters.
+   - `CRON_SECRET`: the same random secret value as `NEXORA_OWNER_KEY`.
+4. Redeploy after changing environment variables.
 
-The public GitHub search and opportunity-analysis endpoints are real backend features. They are not the complete autonomous engine. No live AI model, broader web research provider, customer lead dataset or production database is currently connected. The health endpoint reports configuration presence; it does not validate credentials or call external services.
+Never put real secrets in GitHub, source files, screenshots or chat messages. Do not link billing or enable paid APIs without owner approval.
 
-## Local development
-Requires Node.js 20+.
-
-```bash
-npm install
-npm run dev
-```
+## Safety boundaries
+- Public and lawful sources only; respect website terms and rate limits.
+- No copying proprietary code, private data, protected branding or designs.
+- No invented leads, quotes, market sizes, prices or customer pain points.
+- No outbound messages, purchases, paid service activation, contracts, customer charges or production code changes without owner approval.
+- AI-generated code must be built in an isolated branch, reviewed, tested and security-scanned before any deployment.
+- Production deployment and remediation remain human-approved.
 
 ## Quality checks
 ```bash
+npm install
 npm test
 npm run lint
 npm run security:audit
 npm run build
 ```
+
+A READY Vercel deployment confirms the web build was deployed, not that every provider credential, scheduled task, or end-to-end business workflow has been exercised. Use `/api/health` and the owner console to verify live configuration and behavior.
