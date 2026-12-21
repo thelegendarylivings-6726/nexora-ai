@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 type EngineOutput = {
   status?: string;
@@ -19,7 +19,7 @@ export default function EnginePage() {
   const [output, setOutput] = useState<EngineOutput | null>(null);
   const [error, setError] = useState("");
 
-  async function run(event: React.FormEvent<HTMLFormElement>) {
+  async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
