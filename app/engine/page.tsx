@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 
 type EngineOutput = {
   status?: string;
@@ -42,7 +43,7 @@ export default function EnginePage() {
 
   return (
     <main className="shell">
-      <nav className="nav"><a className="brand" href="/">NEXORA <span className="muted">AI</span></a><span className="status"><i /> OWNER CONSOLE</span></nav>
+      <nav className="nav"><Link className="brand" href="/">NEXORA <span className="muted">AI</span></Link><span className="status"><i /> OWNER CONSOLE</span></nav>
       <section className="hero">
         <p className="eyebrow">AUTONOMOUS RESEARCH & PRODUCT ENGINE</p>
         <h1>Give NEXORA a task.<br/><span>Review evidence-backed output.</span></h1>
@@ -56,7 +57,7 @@ export default function EnginePage() {
           <textarea id="brief" value={brief} onChange={(e) => setBrief(e.target.value)} required minLength={10} maxLength={4000} rows={8} />
           <button className="primary" type="submit" disabled={busy || ownerKey.length < 32 || brief.trim().length < 10}>{busy ? "Researching public sources…" : "Run Autonomous Research"}</button>
         </form>
-        <p className="engine-note">The owner key stays in this page's memory only; it is not saved to browser storage. Never share it. AI usage is subject to the Google AI Studio free-tier limits configured on your project.</p>
+        <p className="engine-note">The owner key stays in this page&apos;s memory only; it is not saved to browser storage. Never share it. AI usage is subject to the Google AI Studio free-tier limits configured on your project.</p>
       </section>
       {error && <section className="notice"><div><strong>Engine response</strong><p>{error}</p></div></section>}
       {output && <section className="result-panel">
@@ -66,7 +67,7 @@ export default function EnginePage() {
         <ul>{(output.sources || []).map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>)}</ul>
         {!!output.queries?.length && <p className="engine-note">Search queries: {output.queries.join(" · ")}</p>}
       </section>}
-      <footer><a href="/">NEXORA AI</a><span>Human approval required for external actions.</span></footer>
+      <footer><Link href="/">NEXORA AI</Link><span>Human approval required for external actions.</span></footer>
     </main>
   );
 }
