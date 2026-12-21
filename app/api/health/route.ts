@@ -3,15 +3,12 @@ import { checkDatabase } from "../../../lib/db.mjs";
 export const runtime = "nodejs";
 
 export async function GET() {
-  const aiConfigured = Boolean(process.env.AI_PROVIDER && process.env.AI_API_KEY);
-  const researchConfigured = Boolean(process.env.RESEARCH_API_URL && process.env.RESEARCH_API_KEY);
+  const aiConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const cronConfigured = Boolean(process.env.CRON_SECRET);
   let database = "not_configured";
   if (process.env.DATABASE_URL) {
-    try {
-      database = (await checkDatabase()) ? "connected" : "unavailable";
-    } catch {
-      database = "unavailable";
-    }
+    try { database = (await checkDatabase()) ? "connected" : "unavailable"; }
+    catch { database = "unavailable"; }
   }
 
   const healthy = database === "connected";
@@ -22,13 +19,14 @@ export async function GET() {
     capabilities: {
       opportunityAnalysisApi: "available",
       publicGitHubResearch: "available",
-      aiModel: aiConfigured ? "configured" : "not_configured",
+      aiModel: aiConfigured ? (process.env.GEMINI_MODEL || "gemini-3.8-flash") : "not_configured",
+      liveWebResearch: aiConfigured ? "Google Search grounding available" : "not_configured",
       database,
       auditLogging: database === "connected" ? "available" : "unavailable",
-      broaderLiveResearchProvider: researchConfigured ? "configured" : "not_configured",
-      customerDiscovery: "not_configured",
-      durableJobRunner: "not_configured"
+      ownerAuthentication: process.env.NEXORA_OWNER_KEY ? "configured" : "not_configured",
+      dailyAutonomousScan: cronConfigured && aiConfigured ? "configured" : "not_configured",
+      externalActions: "owner_approval_required"
     },
-    note: "Database status is checked with a read-only SELECT 1. AI and research provider configuration is not independently verified."
+    note: "Database status is checked with a read-only SELECT 1. Provider configuration indicates environment presence, not a live model call."
   }, { status: healthy ? 200 : 503 });
 }
