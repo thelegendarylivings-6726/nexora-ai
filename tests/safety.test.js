@@ -1,5 +1,5 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
+import test from "node:test";
+import assert from "node:assert/strict";
 
 test("production releases require passing checks and explicit approval", () => {
   const policy = { requireTests: true, requireSecurityScan: true, requireHumanApproval: true, allowAutomaticProductionPromotion: false };
