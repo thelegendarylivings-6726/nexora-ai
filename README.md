@@ -1,14 +1,46 @@
 # NEXORA AI — Autonomous Software Business Engine
 
-NEXORA AI's primary mission is to discover software business opportunities, understand existing products using public evidence, build original alternatives, prepare business models, and identify potential customers.
+NEXORA AI's mission is to discover software business opportunities, analyze products using public evidence, build original alternatives, prepare business models, and identify potential customers. The owner sets final prices and approves all external actions.
 
-## Operating pipeline
+## Current working backend feature
+
+### Evidence-based opportunity analysis
+- Endpoint: `POST /api/opportunities/analyze`
+- Capability check: `GET /api/opportunities/analyze`
+- Accepts a product name/category, target customer, 1–8 pain points, and 1–10 public HTTPS evidence items.
+- Returns a deterministic first-pass score, strengths, validation gaps, a product hypothesis, validation steps and business-model hypotheses.
+- Input is validated; evidence URLs must use HTTPS.
+- This endpoint does not browse the web, call an AI model, verify sources independently, or save results to a database.
+
+Example request:
+
+```json
+{
+  "productName": "Workflow CRM",
+  "category": "Business SaaS",
+  "websiteUrl": "https://example.com",
+  "targetCustomer": "Small B2B sales teams with 5–30 employees",
+  "painPoints": [
+    "Manual spreadsheet updates are repetitive and slow",
+    "Frequent duplicate records cause errors"
+  ],
+  "evidence": [
+    {
+      "sourceTitle": "Public product review",
+      "sourceUrl": "https://example.org/reviews/example",
+      "observation": "Reviewers report repetitive manual updates and frequent errors."
+    }
+  ]
+}
+```
+
+## Intended end-to-end pipeline
 1. Discover AI tools, SaaS and business software across industries.
 2. Analyze official product pages, public docs, feature lists, pricing, public reviews and customer pain points.
 3. Identify underserved needs and opportunities with evidence and source links.
 4. Write original product requirements, architecture and implementation plans.
 5. Build in isolated branches; run tests, dependency/security checks and preview verification.
-6. Prepare a business model: target segment, value proposition, differentiation, cost assumptions, delivery plan and revenue options. The owner sets the final price.
+6. Prepare a business model: target segment, value proposition, differentiation, cost assumptions, delivery plan and revenue options.
 7. Find matching organizations and public professional contacts; prepare tailored sales material for owner approval.
 
 ## Non-negotiable controls
@@ -18,24 +50,19 @@ NEXORA AI's primary mission is to discover software business opportunities, unde
 - Never invent leads, contact details, market size, pricing or customer pain points.
 - Never send outreach, sign contracts, charge customers, buy services or start paid APIs without owner approval.
 - AI-generated code must be isolated, reviewed, tested and security-scanned before deployment.
-- Production promotion requires explicit human approval. Keep rollback and recovery procedures.
+- Production promotion requires explicit human approval.
 
-## Current implementation status
-- Next.js dashboard describing the software-business pipeline.
-- Health endpoint.
-- GitHub Actions quality/security workflow scaffold.
-- Vercel project linked to this repository.
-
-## Still required for a working autonomous backend
-- Durable database and audit history.
-- Research/search provider integration and scheduled job runner.
-- Evidence/source storage, deduplication and opportunity scoring.
-- Product-spec and code-generation sandbox.
-- Customer/lead discovery data workflow and CRM-like pipeline.
+## Remaining integrations before autonomous production use
+- Persistent PostgreSQL storage, migrations and audit history.
+- Live public web research provider and source verification.
+- AI model/provider configuration.
+- Scheduled/durable job runner and retries.
+- Product-spec and code-generation sandbox with security review.
+- Customer/lead discovery workflow and CRM-like pipeline.
 - Authentication, role-based permissions and owner approval queue.
-- Verified tests, deployment health checks, backup and rollback automation.
+- Verified production tests, backups, monitoring and rollback automation.
 
-No live research provider, AI model, lead dataset or production database is currently connected. The dashboard is a foundation, not proof that the full autonomous pipeline is already running.
+The opportunity analysis endpoint is a real first backend feature, not the complete autonomous engine. No live AI model, research provider, customer lead dataset or production database is currently connected. The health endpoint reports whether configuration variables exist; it does not validate credentials or call external services.
 
 ## Local development
 Requires Node.js 20+.
