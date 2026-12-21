@@ -24,6 +24,15 @@ export async function POST(request) {
   const sql = getSql();
   let job;
   try {
+    const usage = await sql`
+      SELECT count(*)::int AS count
+      FROM jobs
+      WHERE job_type = 'autonomous_research_analysis'
+        AND created_at >= date_trunc('day', now())
+    `;
+    if ((usage[0]?.count || 0) >= 5) {
+      return Response.json({ error: "Daily free-tier safety limit reached (5 research runs). Try again tomorrow." }, { status: 429 });
+    }
     const rows = await sql`
       INSERT INTO jobs (job_type, status, payload, attempts, started_at)
       VALUES ('autonomous_research_analysis', 'running', ${JSON.stringify({ brief })}::jsonb, 1, now())
